@@ -45,9 +45,11 @@ func NewRenditionService(opts ...option.RequestOption) (r RenditionService) {
 // limit bounds returned rows only, while totals and average cover every matching
 // rendition. Average bitrate is sum(bitrate_bps \* playing_time_ms) divided by
 // playing time with a known bitrate. Dimensions, codec, bitrate and frame rate
-// together identify a rendition. Views can contribute to several renditions and
-// must not be summed. No cursor, group_by, sort_by or order. Export
-// resource=renditions includes all matching rows.
+// together identify a rendition. Playing time on a Chunkify preview served in
+// place of an encoding rendition forms separate preview rows that are not split by
+// bitrate. Views can contribute to several renditions and must not be summed. No
+// cursor, group_by, sort_by or order. Export resource=renditions includes all
+// matching rows.
 func (r *RenditionService) Get(ctx context.Context, query RenditionGetParams, opts ...option.RequestOption) (res *RenditionReport, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithSecretKeySecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -57,9 +59,10 @@ func (r *RenditionService) Get(ctx context.Context, query RenditionGetParams, op
 }
 
 // One rendition identified by its dimensions, codec, declared bitrate and frame
-// rate.
+// rate, or a Chunkify preview identified without its bitrate.
 type RenditionMetric struct {
 	// Declared rendition bitrate in bits per second, not measured network throughput.
+	// Preview rows report the bitrate averaged over their playing time.
 	BitrateBps float64 `json:"bitrate_bps" api:"required"`
 	// Reported codec; null when unknown.
 	Codec string `json:"codec" api:"required"`
@@ -72,6 +75,9 @@ type RenditionMetric struct {
 	// Share of all measured rendition playing time, including rows outside the
 	// returned limit.
 	PlayingTimeRatio float64 `json:"playing_time_ratio" api:"required"`
+	// True for playing time on the Chunkify preview served while the selected
+	// rendition was still being encoded.
+	Preview bool `json:"preview" api:"required"`
 	// Distinct attempts with positive playing time for this rendition.
 	Views int64 `json:"views" api:"required"`
 	// Reported width in pixels; null when unknown.
@@ -84,6 +90,7 @@ type RenditionMetric struct {
 		Height           respjson.Field
 		PlayingTimeMs    respjson.Field
 		PlayingTimeRatio respjson.Field
+		Preview          respjson.Field
 		Views            respjson.Field
 		Width            respjson.Field
 		ExtraFields      map[string]respjson.Field

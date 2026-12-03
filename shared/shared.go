@@ -30,12 +30,13 @@ type BrowserContext struct {
 	LanguagePrefix string                   `json:"language_prefix" api:"nullable"`
 	OsName         string                   `json:"os_name" api:"nullable"`
 	OsVersion      string                   `json:"os_version" api:"nullable"`
-	// Current document HTTP(S) origin, without credentials. Null when unavailable or
-	// longer than 2048 characters.
+	// HTTP(S) origin of the page the viewer sees, without credentials. In an iframe,
+	// such as an embed, this is the top-level page. Null when unavailable or longer
+	// than 2048 characters.
 	PageOrigin string `json:"page_origin" api:"nullable"`
-	// Current document pathname, without query parameters or fragment. Null when
-	// unavailable or longer than 2048 characters. Paths may contain
-	// application-defined identifiers.
+	// Pathname of the page the viewer sees, without query parameters or fragment. Null
+	// when unavailable, longer than 2048 characters, or when the top-level page of an
+	// iframe is on another site. Paths may contain application-defined identifiers.
 	PagePath              string  `json:"page_path" api:"nullable"`
 	PixelRatio            float64 `json:"pixel_ratio" api:"nullable"`
 	ScreenHeightPx        int64   `json:"screen_height_px" api:"nullable"`
@@ -108,12 +109,13 @@ type BrowserContextParam struct {
 	LanguagePrefix param.Opt[string] `json:"language_prefix,omitzero"`
 	OsName         param.Opt[string] `json:"os_name,omitzero"`
 	OsVersion      param.Opt[string] `json:"os_version,omitzero"`
-	// Current document HTTP(S) origin, without credentials. Null when unavailable or
-	// longer than 2048 characters.
+	// HTTP(S) origin of the page the viewer sees, without credentials. In an iframe,
+	// such as an embed, this is the top-level page. Null when unavailable or longer
+	// than 2048 characters.
 	PageOrigin param.Opt[string] `json:"page_origin,omitzero"`
-	// Current document pathname, without query parameters or fragment. Null when
-	// unavailable or longer than 2048 characters. Paths may contain
-	// application-defined identifiers.
+	// Pathname of the page the viewer sees, without query parameters or fragment. Null
+	// when unavailable, longer than 2048 characters, or when the top-level page of an
+	// iframe is on another site. Paths may contain application-defined identifiers.
 	PagePath              param.Opt[string]  `json:"page_path,omitzero"`
 	PixelRatio            param.Opt[float64] `json:"pixel_ratio,omitzero"`
 	ScreenHeightPx        param.Opt[int64]   `json:"screen_height_px,omitzero"`
@@ -260,12 +262,13 @@ type EventContext struct {
 	// Copied from browser_context.os_version when primitive. See BrowserContext for
 	// the SDK type; the collector currently accepts any primitive here.
 	OsVersion EventContextOsVersionUnion `json:"os_version" api:"nullable"`
-	// Current document HTTP(S) origin, without credentials. Null when unavailable or
-	// longer than 2048 characters.
+	// HTTP(S) origin of the page the viewer sees, without credentials. In an iframe,
+	// such as an embed, this is the top-level page. Null when unavailable or longer
+	// than 2048 characters.
 	PageOrigin string `json:"page_origin" api:"nullable"`
-	// Current document pathname, without query parameters or fragment. Null when
-	// unavailable or longer than 2048 characters. Paths may contain
-	// application-defined identifiers.
+	// Pathname of the page the viewer sees, without query parameters or fragment. Null
+	// when unavailable, longer than 2048 characters, or when the top-level page of an
+	// iframe is on another site. Paths may contain application-defined identifiers.
 	PagePath string `json:"page_path" api:"nullable"`
 	// Copied from browser_context.pixel_ratio when primitive. See BrowserContext for
 	// the SDK type; the collector currently accepts any primitive here.
@@ -1715,6 +1718,9 @@ type RenditionPlayingTime struct {
 	Height        float64 `json:"height" api:"required"`
 	PlayingTimeMs float64 `json:"playing_time_ms" api:"required"`
 	Width         float64 `json:"width" api:"required"`
+	// True when Chunkify served its preview because the selected rendition was still
+	// being encoded. The other fields then describe the preview. Omitted otherwise.
+	Preview bool `json:"preview"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		BitrateBps    respjson.Field
@@ -1723,6 +1729,7 @@ type RenditionPlayingTime struct {
 		Height        respjson.Field
 		PlayingTimeMs respjson.Field
 		Width         respjson.Field
+		Preview       respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -1752,6 +1759,9 @@ type RenditionPlayingTimeParam struct {
 	Height        param.Opt[float64] `json:"height,omitzero" api:"required"`
 	Width         param.Opt[float64] `json:"width,omitzero" api:"required"`
 	PlayingTimeMs float64            `json:"playing_time_ms" api:"required"`
+	// True when Chunkify served its preview because the selected rendition was still
+	// being encoded. The other fields then describe the preview. Omitted otherwise.
+	Preview param.Opt[bool] `json:"preview,omitzero"`
 	paramObj
 }
 

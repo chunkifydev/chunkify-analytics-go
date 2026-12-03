@@ -120,6 +120,7 @@ func TestEventIngestWithOptionalParams(t *testing.T) {
 					Height:        chunkifyanalytics.Float(0),
 					PlayingTimeMs: 0,
 					Width:         chunkifyanalytics.Float(0),
+					Preview:       chunkifyanalytics.Bool(true),
 				}},
 				RenditionSwitchCount:        param.Null[float64](),
 				SchemaVersion:               1,
