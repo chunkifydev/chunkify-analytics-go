@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/chunkifydev/chunkify-analytics-go/compare/v0.10.0...v0.10.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **api:** regenerate analytics SDKs ([e5ae8b1](https://github.com/chunkifydev/chunkify-analytics-go/commit/e5ae8b1caca9d95f3841e80b9986c5cdd17f96c5))
+
 ## [0.10.0](https://github.com/chunkifydev/chunkify-analytics-go/compare/v0.9.0...v0.10.0) (2026-11-24)
 
 
